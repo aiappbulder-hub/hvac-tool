@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HVAC Tool">
+  <meta name="theme-color" content="#f97316">
+  <link rel="manifest" href="manifest.json">
+  <title>HVAC Sales Tool</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;700;900&family=Barlow:wght@300;400;500;600&family=Share+Tech+Mono&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #f97316;
+      --orange-dim: #c2530f;
+      --blue: #38bdf8;
+      --green: #4ade80;
+      --red: #f87171;
+      --bg: #0d0f12;
+      --surface: #161b22;
+      --surface2: #1e2530;
+      --border: #2d3748;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --mono: 'Share Tech Mono', monospace;
+      --cond: 'Barlow Condensed', sans-serif;
+      --body: 'Barlow', sans-serif;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 16px 14px env(safe-area-inset-bottom);
+    }
+
+    /* HEADER */
+    .header {
+      border-left: 4px solid var(--orange);
+      padding: 10px 0 10px 14px;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      font-family: var(--cond);
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .header p {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 9px 4px;
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-family: var(--cond);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.15s;
+    }
+    .tab-btn.active { background: var(--orange); color: #fff; }
+    .tab-btn:hover:not(.active) { background: var(--surface2); color: #cbd5e1; }
+
+    /* PANELS */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-family: var(--cond);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--orange);
+      margin-bottom: 14px;
+    }
+
+    /* FIELDS */
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    select, input[type="number"], input[type="text"] {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 5px;
+      font-family: var(--body);
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    select:focus, input:focus { border-color: var(--orange); }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
+
+    /* BUTTONS */
+    .btn {
+      background: var(--orange);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-family: var(--cond);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--orange-dim); }
+    .btn-sm {
+      padding: 7px 14px;
+      font-size: 12px;
+      background: var(--surface2);
+      color: var(--orange);
+      border: 1px solid var(--orange);
+    }
+    .btn-sm:hover { background: var(--orange); color: #fff; }
+    .btn-rm {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #64748b;
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .btn-rm:hover { border-color: var(--red); color: var(--red); }
+
+    /* RESULT BOX */
+    .result-box {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--orange);
+      border-radius: 6px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      gap: 12px;
+    }
+    .result-row:last-child { border-bottom: none; }
+    .result-label { color: var(--muted); flex: 1; }
+    .result-val { font-family: var(--mono); font-size: 14px; font-weight: bold; text-align: right; }
+    .c-orange { color: var(--orange); }
+    .c-green { color: var(--green); }
+    .c-blue { color: var(--blue); }
+    .c-red { color: var(--red); }
+    .c-muted { color: var(--muted); }
+
+    /* BIG NUMBERS */
+    .big-row { display: flex; gap: 28px; flex-wrap: wrap; margin-bottom: 14px; }
+    .big-num { font-family: var(--cond); font-size: 38px; font-weight: 900; color: var(--orange); line-height: 1; }
+    .big-lbl { font-size: 11px; color: #64748b; font-family: var(--mono); margin-top: 2px; }
+
+    /* NOTE */
+    .note {
+      background: #1a1f2e;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+      line-height: 1.55;
+    }
+    .note strong { color: var(--orange); }
+    .note.good { border-color: var(--green); }
+
+    /* ROOM ROWS */
+    .room-item {
+      display: grid;
+      grid-template-columns: 1fr 80px 34px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .room-name { font-size: 13px; color: var(--muted); }
+    .room-kw {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #0c4a6e;
+      color: var(--blue);
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-left: 8px;
+    }
+    .add-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .add-row select { width: 170px; }
+    .add-row input { width: 70px; }
+    .add-row .unit { font-size: 12px; color: #64748b; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+    /* TABLE */
+    .vtable { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 10px; }
+    .vtable th { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: #64748b; text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--border); }
+    .vtable td { padding: 7px 6px; border-bottom: 1px solid #1e2530; color: #cbd5e1; }
+    .vtable tr:last-child td { border-bottom: none; }
+    .vtable .highlight { background: #1a2035; }
+    .vtable .money { color: var(--green); font-family: var(--mono); font-weight: bold; }
+
+    /* REC CARDS */
+    .rec-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .rec-card.best { border-color: var(--orange); }
+    .rec-card h3 { font-family: var(--cond); font-size: 16px; font-weight: 700; text-transform: uppercase; color: #fff; margin-bottom: 6px; }
+    .rec-card p { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+    .rec-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #7c2d12;
+      color: var(--orange);
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-left: 8px;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #7c2d12;
+      border: 1px solid var(--orange);
+      color: var(--orange);
+    }
+
+    /* INSTALL BANNER */
+    #install-banner {
+      display: none;
+      background: #14532d;
+      border: 1px solid var(--green);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--green);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    #install-banner button {
+      background: var(--green);
+      color: #000;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 4px;
+      font-family: var(--cond);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 520px) {
+      .field-grid { grid-template-columns: 1fr; }
+      .big-num { font-size: 30px; }
+      .big-row { gap: 18px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <div id="install-banner">
+    <span>📲 Install this app on your home screen</span>
+    <button id="install-btn">Install</button>
+  </div>
+
+  <div class="header">
+    <h1>HVAC Sales Tool</h1>
+    <p>Sizing · VEU Rebate · Unit Selector — Melbourne Metro</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab(0)">Sizing</button>
+    <button class="tab-btn" onclick="showTab(1)">VEU Rebate</button>
+    <button class="tab-btn" onclick="showTab(2)">Unit Select</button>
+  </div>
+
+  <!-- ── TAB 0: SIZING ── -->
+  <div class="panel active" id="panel-0">
+    <div class="card">
+      <div class="card-title">Building Conditions</div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Insulation Level</label>
+          <select id="s-ins" onchange="calcSizing()">
+            <option value="1.25">Poor (pre-1990s, no insulation)</option>
+            <option value="1.0" selected>Average (some insulation)</option>
+            <option value="0.8">Good (well insulated, double glazed)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Orientation / Exposure</label>
+          <select id="s-orient" onchange="calcSizing()">
+            <option value="1.15">North/West facing (hot)</option>
+            <option value="1.0" selected>Mixed / Unknown</option>
+            <option value="0.95">South/East facing (cool)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Rooms / Zones</div>
+      <div id="room-list"></div>
+      <hr class="divider">
+      <div class="add-row">
+        <select id="room-preset" onchange="presetRoom()">
+          <option value="12">Bedroom (small) — 12m²</option>
+          <option value="16">Bedroom (main) — 16m²</option>
+          <option value="30">Living room — 30m²</option>
+          <option value="50">Open plan living/dining — 50m²</option>
+          <option value="14">Kitchen — 14m²</option>
+          <option value="10">Office — 10m²</option>
+          <option value="25">Rumpus / Studio — 25m²</option>
+        </select>
+        <input type="number" id="new-area" value="12" min="5" max="200">
+        <span class="unit">m²</span>
+        <button class="btn btn-sm" onclick="addRoom()">+ Add</button>
+      </div>
+
+      <div class="result-box" id="sizing-result">
+        <p style="color:#64748b;font-size:13px;">Add rooms above to see sizing recommendations.</p>
+      </div>
+
+      <div class="note">
+        <strong>Rule of thumb:</strong> 100W per m² baseline, adjusted for insulation and orientation.
+        Multi-split heads must not exceed 130% of outdoor unit capacity combined.
+        Always round UP to next available size.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB 1: VEU REBATE ── -->
+  <div class="panel" id="panel-1">
+    <div class="card">
+      <div class="card-title">VEU Rebate Estimator</div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Existing System (being removed)</label>
+          <select id="r-existing" onchange="calcRebate()">
+            <option value="gas_ducted">Gas Ducted Heater</option>
+            <option value="gas_wall">Gas Wall Heater</option>
+            <option value="electric_resistance">Electric Resistance Heater</option>
+            <option value="none">No Existing Heating</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>New System Being Installed</label>
+          <select id="r-new" onchange="calcRebate()">
+            <option value="single_split">Single Split System</option>
+            <option value="multi_split" selected>Multi-Head Split System</option>
+            <option value="ducted_rc">Ducted Reverse Cycle</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>New System Capacity (kW)</label>
+          <select id="r-kw" onchange="calcRebate()">
+            <option value="2">2kW</option>
+            <option value="2.5">2.5kW</option>
+            <option value="3.5">3.5kW</option>
+            <option value="5">5kW</option>
+            <option value="6">6kW</option>
+            <option value="7">7kW</option>
+            <option value="8">8kW</option>
+            <option value="9">9kW</option>
+            <option value="11" selected>11kW</option>
+            <option value="12.5">12.5kW</option>
+            <option value="14">14kW</option>
+            <option value="18">18kW</option>
+            <option value="22">22kW</option>
+          </select>
+        </div>
+      </div>
+      <div id="rebate-result" class="result-box" style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">All Gas Scenarios — Side by Side</div>
+      <table class="vtable" id="rebate-table"></table>
+      <div class="note">
+        <strong>Disclaimer:</strong> Estimates based on 2026 VEU market data (~$85/VEEC).
+        Actual rebates are calculated by accredited providers using ESC-registered formulas and may vary.
+        Always confirm with your VEU partner at time of order.
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB 2: UNIT SELECTOR ── -->
+  <div class="panel" id="panel-2">
+    <div class="card">
+      <div class="card-title">Customer Situation</div>
+      <div class="field-grid">
+        <div class="field">
+          <label>Number of Rooms / Zones</label>
+          <select id="u-rooms" onchange="calcUnit()">
+            <option value="1">1 room</option>
+            <option value="2" selected>2 rooms</option>
+            <option value="3">3 rooms</option>
+            <option value="4">4 rooms</option>
+            <option value="5">5 rooms</option>
+            <option value="6">6 rooms</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Estimated Total Load (kW)</label>
+          <select id="u-kw" onchange="calcUnit()">
+            <option value="3.5">3.5kW</option>
+            <option value="5">5kW</option>
+            <option value="7">7kW</option>
+            <option value="9">9kW</option>
+            <option value="11" selected>11kW</option>
+            <option value="14">14kW</option>
+            <option value="18">18kW</option>
+            <option value="22">22kW</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Existing Gas Ducted Heater?</label>
+          <select id="u-gas" onchange="calcUnit()">
+            <option value="yes">Yes — gas ducted</option>
+            <option value="no">No / other system</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Heating / Cooling / Both?</label>
+          <select id="u-use" onchange="calcUnit()">
+            <option value="both" selected>Both (reverse cycle)</option>
+            <option value="heat">Heating only</option>
+            <option value="cool">Cooling only</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Recommendations</div>
+      <div id="unit-result"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sales Checklist</div>
+      <div class="result-row"><span class="result-label">Ask about existing system</span><span class="result-val c-muted" style="font-size:12px;">Gas ducted = gold tier rebate</span></div>
+      <div class="result-row"><span class="result-label">Confirm property age</span><span class="result-val c-muted" style="font-size:12px;">Must be 2+ years old to qualify</span></div>
+      <div class="result-row"><span class="result-label">VEU installer required</span><span class="result-val c-muted" style="font-size:12px;">Must be accredited provider</span></div>
+      <div class="result-row"><span class="result-label">Rebate applied upfront</span><span class="result-val c-muted" style="font-size:12px;">Not a claim-back — instant discount</span></div>
+      <div class="result-row"><span class="result-label">VEEC price risk</span><span class="result-val c-muted" style="font-size:12px;">Fluctuates — confirm at order time</span></div>
+      <div class="result-row"><span class="result-label">Min customer co-payment</span><span class="result-val c-muted" style="font-size:12px;">$1,000 incl GST always applies</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+
+const SIZES = [2, 2.5, 3.5, 5, 6, 7, 8, 9, 11, 12.5, 14, 18, 22];
+function snapKw(v) { return SIZES.find(s => s >= v) || SIZES[SIZES.length - 1]; }
+
+const REBATE = {
+  gas_ducted: {
+    multi_split:  { base: 2200, perKw: 175, max: 5375, label: "Gas ducted → Multi-split" },
+    ducted_rc:    { base: 3500, perKw: 280, max: 8000, label: "Gas ducted → Ducted RC" },
+    single_split: { base: 800,  perKw: 120, max: 2500, label: "Gas ducted → Single split" },
+  },
+  gas_wall: {
+    multi_split:  { base: 600,  perKw: 80,  max: 2000, label: "Gas wall → Multi-split" },
+    ducted_rc:    { base: 900,  perKw: 100, max: 2500, label: "Gas wall → Ducted RC" },
+    single_split: { base: 400,  perKw: 60,  max: 1200, label: "Gas wall → Single split" },
+  },
+  electric_resistance: {
+    multi_split:  { base: 300,  perKw: 40,  max: 900,  label: "Elec resistance → Multi-split" },
+    ducted_rc:    { base: 400,  perKw: 50,  max: 1100, label: "Elec resistance → Ducted RC" },
+    single_split: { base: 200,  perKw: 30,  max: 600,  label: "Elec resistance → Single split" },
+  },
+  none: {
+    multi_split:  { base: 150, perKw: 20, max: 400, label: "No existing → Multi-split" },
+    ducted_rc:    { base: 150, perKw: 20, max: 400, label: "No existing → Ducted RC" },
+    single_split: { base: 150, perKw: 20, max: 400, label: "No existing → Single split" },
+  }
+};
+
+function getRebate(ex, ns, kw) {
+  const r = REBATE[ex]?.[ns];
+  if (!r) return { lo: 0, hi: 0 };
+  const hi = Math.round(Math.min(r.base + r.perKw * kw, r.max) / 50) * 50;
+  const lo = Math.round(hi * 0.8 / 50) * 50;
+  return { lo, hi };
+}
+
+function fmt(n) { return '$' + n.toLocaleString(); }
+
+// ── TABS ──────────────────────────────────────────────────────────────
+function showTab(i) {
+  document.querySelectorAll('.panel').forEach((p, j) => p.classList.toggle('active', j === i));
+  document.querySelectorAll('.tab-btn').forEach((b, j) => b.classList.toggle('active', j === i));
+}
+
+// ── SIZING ────────────────────────────────────────────────────────────
+let rooms = [
+  { name: "Living Room", area: 30 },
+  { name: "Bedroom 1",   area: 16 }
+];
+
+const ROOM_PRESETS = [
+  { label: "Bedroom (small)",          area: 12 },
+  { label: "Bedroom (main)",           area: 16 },
+  { label: "Living room",              area: 30 },
+  { label: "Open plan living/dining",  area: 50 },
+  { label: "Kitchen",                  area: 14 },
+  { label: "Office",                   area: 10 },
+  { label: "Rumpus / Studio",          area: 25 },
+];
+
+function presetRoom() {
+  const sel = document.getElementById('room-preset');
+  document.getElementById('new-area').value = sel.value;
+}
+
+function addRoom() {
+  const presetSel = document.getElementById('room-preset');
+  const area = parseFloat(document.getElementById('new-area').value) || 12;
+  const name = presetSel.options[presetSel.selectedIndex].text.split(' — ')[0];
+  rooms.push({ name, area });
+  renderRooms();
+  calcSizing();
+}
+
+function removeRoom(i) {
+  rooms.splice(i, 1);
+  renderRooms();
+  calcSizing();
+}
+
+function updateArea(i, val) {
+  rooms[i].area = parseFloat(val) || 0;
+  calcSizing();
+}
+
+function renderRooms() {
+  const ins = parseFloat(document.getElementById('s-ins').value);
+  const ori = parseFloat(document.getElementById('s-orient').value);
+  const list = document.getElementById('room-list');
+  list.innerHTML = rooms.map((r, i) => {
+    const kw = snapKw((r.area * 100 * ins * ori) / 1000);
+    return `<div class="room-item">
+      <div class="room-name">${r.name}<span class="room-kw">${kw}kW</span></div>
+      <input type="number" value="${r.area}" min="5" max="200"
+        oninput="rooms[${i}].area=parseFloat(this.value)||0;calcSizing()" style="width:100%">
+      <button class="btn-rm" onclick="removeRoom(${i})">×</button>
+    </div>`;
+  }).join('');
+}
+
+function calcSizing() {
+  const ins = parseFloat(document.getElementById('s-ins').value);
+  const ori = parseFloat(document.getElementById('s-orient').value);
+  renderRooms();
+
+  if (!rooms.length) {
+    document.getElementById('sizing-result').innerHTML = '<p style="color:#64748b;font-size:13px;">Add rooms above to see sizing recommendations.</p>';
+    return;
+  }
+
+  const totalArea = rooms.reduce((s, r) => s + r.area, 0);
+  const totalKwRaw = rooms.reduce((s, r) => s + (r.area * 100 * ins * ori) / 1000, 0);
+  const multiRec = snapKw(totalKwRaw * 1.1);
+  const ductedRec = snapKw(totalKwRaw * 1.15);
+
+  document.getElementById('sizing-result').innerHTML = `
+    <div class="big-row">
+      <div><div class="big-num">${totalArea}m²</div><div class="big-lbl">Total area</div></div>
+      <div><div class="big-num">${totalKwRaw.toFixed(1)}kW</div><div class="big-lbl">Calculated load</div></div>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Multi-head outdoor (10% buffer)</span>
+      <span class="result-val c-orange">${multiRec}kW min</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Ducted reverse cycle (15% buffer)</span>
+      <span class="result-val c-orange">${ductedRec}kW min</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Zones to condition</span>
+      <span class="result-val">${rooms.length}</span>
+    </div>
+  `;
+}
+
+// ── REBATE ────────────────────────────────────────────────────────────
+function calcRebate() {
+  const ex  = document.getElementById('r-existing').value;
+  const ns  = document.getElementById('r-new').value;
+  const kw  = parseFloat(document.getElementById('r-kw').value);
+  const { lo, hi } = getRebate(ex, ns, kw);
+  const label = REBATE[ex]?.[ns]?.label || '';
+  const isGasDucted = ex === 'gas_ducted';
+  const isGold = ex === 'gas_ducted' && ns === 'ducted_rc';
+  const good = hi > 2000;
+
+  let noteHtml = '';
+  if (isGold) {
+    noteHtml = `<div class="note good"><strong>Golden combo.</strong> Gas ducted → electric ducted generates maximum VEECs. Best rebate, eliminates gas entirely, strongest customer story.</div>`;
+  } else if (!isGasDucted) {
+    noteHtml = `<div class="note"><strong>Sales tip:</strong> Gas ducted changeovers generate far more VEECs. If the customer has gas ducted always lead with that — it's your biggest hook.</div>`;
+  }
+
+  document.getElementById('rebate-result').innerHTML = `
+    <div style="font-size:11px;color:#64748b;font-family:var(--mono);margin-bottom:8px;">${label}</div>
+    <div class="big-row">
+      <div><div class="big-num" style="color:${good?'var(--green)':'var(--orange)'}">${fmt(lo)}</div><div class="big-lbl">Conservative</div></div>
+      <div><div class="big-num" style="color:${good?'var(--green)':'var(--orange)'}">${fmt(hi)}</div><div class="big-lbl">Best case</div></div>
+    </div>
+    <div class="result-row">
+      <span class="result-label">VEEC price used (approx)</span>
+      <span class="result-val">~$85 / cert</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Min customer co-payment</span>
+      <span class="result-val">$1,000 incl GST</span>
+    </div>
+    <div class="result-row">
+      <span class="result-label">Gas ducted changeover?</span>
+      <span class="result-val ${isGasDucted ? 'c-green' : 'c-red'}">${isGasDucted ? '✓ YES — highest tier' : '✗ No — lower tier'}</span>
+    </div>
+    ${noteHtml}
+  `;
+
+  // comparison table
+  const combos = ['gas_ducted','gas_wall'].flatMap(e =>
+    ['multi_split','ducted_rc'].map(n => ({
+      e, n, lbl: REBATE[e][n].label, r: getRebate(e, n, kw)
+    }))
+  );
+  const rows = combos.map(c => {
+    const hl = c.e === ex && c.n === ns ? 'class="highlight"' : '';
+    return `<tr ${hl}><td>${c.lbl}</td><td style="color:var(--muted);font-family:var(--mono)">${fmt(c.r.lo)}</td><td class="money">${fmt(c.r.hi)}</td></tr>`;
+  }).join('');
+  document.getElementById('rebate-table').innerHTML =
+    `<thead><tr><th>Scenario</th><th>Low Est.</th><th>High Est.</th></tr></thead><tbody>${rows}</tbody>`;
+}
+
+// ── UNIT SELECTOR ─────────────────────────────────────────────────────
+function calcUnit() {
+  const rooms = parseInt(document.getElementById('u-rooms').value);
+  const kw    = parseFloat(document.getElementById('u-kw').value);
+  const hasGas = document.getElementById('u-gas').value === 'yes';
+
+  const isSmall = rooms <= 1;
+  const isLarge = rooms >= 4 || kw >= 16;
+
+  const recs = [];
+
+  if (isSmall) {
+    recs.push({
+      type: "Single Split System", best: true,
+      why: `${rooms} room at ${kw}kW — single split is the right call. Simple, reliable, lowest cost. No over-engineering.`,
+      size: `${snapKw(kw)}kW reverse cycle`,
+      rebate: hasGas ? '$800 – $2,500' : 'Minimal',
+      tags: ['Simple', 'Low cost', 'Easy service']
+    });
+  }
+
+  if (!isSmall || kw > 5) {
+    recs.push({
+      type: "Multi-Head Split", best: !isLarge,
+      why: `${rooms} zones at ~${kw}kW is solid multi-head territory. One outdoor unit, flexible zoning, no ductwork required. Good rebate if gas ducted replacement.`,
+      size: `${snapKw(kw * 1.1)}kW outdoor + ${rooms}× heads`,
+      rebate: hasGas ? '$3,000 – $5,375' : '$500 – $1,500',
+      tags: ['Zoning', 'No ducting', 'Flexible']
+    });
+  }
+
+  if (isLarge || kw >= 14) {
+    recs.push({
+      type: "Ducted Reverse Cycle", best: isLarge,
+      why: `Whole-home at ${kw}kW+ is where ducted earns its keep. Invisible, zoned, works with existing ductwork where available. Highest VEU rebate of all options.`,
+      size: `${snapKw(kw * 1.15)}kW ducted system`,
+      rebate: hasGas ? '$5,000 – $8,000' : '$800 – $2,000',
+      tags: ['Whole home', 'Max rebate', 'Premium']
+    });
+  } else if (!isSmall) {
+    recs.push({
+      type: "Ducted Reverse Cycle", best: false,
+      why: `Possible but may be overkill for ${rooms} rooms. Higher install cost and complexity. Only recommend if customer wants an invisible whole-home solution.`,
+      size: `${snapKw(kw * 1.15)}kW ducted system`,
+      rebate: hasGas ? '$4,000 – $7,000' : '$600 – $1,500',
+      tags: ['Whole home', 'Higher cost', 'More complex']
+    });
+  }
+
+  const html = recs.map(r => `
+    <div class="rec-card ${r.best ? 'best' : ''}">
+      <h3>${r.type}${r.best ? '<span class="rec-tag">Recommended</span>' : ''}</h3>
+      <p>${r.why}</p>
+      <div class="result-row">
+        <span class="result-label">Suggested size</span>
+        <span class="result-val c-orange" style="font-size:13px;">${r.size}</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">VEU rebate range</span>
+        <span class="result-val c-green" style="font-size:13px;">${r.rebate}</span>
+      </div>
+      <div class="pill-row">${r.tags.map(t => `<span class="pill">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+
+  const gasNote = hasGas
+    ? `<div class="note good"><strong>Gas ducted detected.</strong> Lead every conversation with the VEU rebate — it's your best hook. Match the right system first, then sell the rebate.</div>`
+    : '';
+
+  document.getElementById('unit-result').innerHTML = html + gasNote;
+}
+
+// ── PWA ───────────────────────────────────────────────────────────────
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('install-banner');
+  banner.style.display = 'flex';
+  document.getElementById('install-btn').onclick = async () => {
+    banner.style.display = 'none';
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  };
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(console.warn);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+calcSizing();
+calcRebate();
+calcUnit();
+</script>
+</body>
+</html>
